@@ -88,3 +88,28 @@ def home(request):
         'user': request.user,
     }
     return render(request, 'home.html', context)
+
+
+@login_required(login_url='core:login')
+def profile_view(request):
+    """User profile view"""
+    context = {
+        'page_title': 'Akaunti Yangu',
+    }
+    return render(request, 'profile.html', context)
+
+
+def about_view(request):
+    """About page"""
+    context = {
+        'page_title': 'Kuhusu Sisi',
+    }
+    return render(request, 'about.html', context)
+
+
+def services_view(request):
+    """Services page"""
+    context = {
+        'page_title': 'Huduma zetu',
+    }
+    return render(request, 'services.html', context)

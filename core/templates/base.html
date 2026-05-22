@@ -1,35 +1,42 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="sw">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}TAG-MMC Management System - Dashboard{% endblock %}</title>
+    <title>{% block title %}TAG-MMC | Mfumo wa Usimamizi{% endblock %}</title>
     {% load static %}
     <link rel="icon" type="image/png" href="{% static 'logo/tag logo.png' %}">
+    
+    <!-- CSS Frameworks -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
     <style>
+        :root {
+            --primary-color: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary-color: #fbbf24;
+            --accent-color: #ef4444;
+            --bg-light: #f8fafc;
+            --sidebar-width: 260px;
+            --sidebar-collapsed-width: 70px;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --transition-speed: 0.3s;
+        }
+
         * {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
         }
 
-        :root {
-            --tag-primary: #1e3a8a;
-            --tag-secondary: #fbbf24;
-            --tag-accent: #dc2626;
-            --tag-dark: #0f172a;
-            --sidebar-bg: #1e3a8a;
-            --sidebar-hover: #1e40af;
-            --light-bg: #f0f9ff;
-            --text-dark: #1f2937;
-        }
-
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-            background-color: #f3f4f6;
-            color: var(--text-dark);
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            overflow-x: hidden;
         }
 
         /* SIDEBAR STYLES */
@@ -38,471 +45,520 @@
             top: 0;
             left: 0;
             height: 100vh;
-            width: 280px;
-            background: linear-gradient(180deg, var(--sidebar-bg) 0%, #1e40af 100%);
+            width: var(--sidebar-width);
+            background-color: var(--primary-color);
             color: white;
-            padding: 0;
-            transition: all 0.3s ease;
-            z-index: 1000;
-            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.15);
-            overflow-y: auto;
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 1050;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
         }
 
-        .sidebar.collapsed {
-            width: 0;
-            box-shadow: none;
-        }
-
-        /* SIDEBAR HEADER */
         .sidebar-header {
-            padding: 25px 20px;
-            border-bottom: 3px solid var(--tag-secondary);
+            padding: 20px;
             display: flex;
             align-items: center;
             gap: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            height: 80px;
         }
 
-        .sidebar-header img {
-            width: 45px;
-            height: 45px;
-            border-radius: 50%;
-            border: 2px solid var(--tag-secondary);
+        .sidebar-logo {
+            width: 40px;
+            height: 40px;
+            object-fit: contain;
+            border-radius: 8px;
+            background: white;
+            padding: 2px;
         }
 
-        .sidebar-header h2 {
-            font-size: 18px;
+        .sidebar-title {
             font-weight: 700;
+            font-size: 1.2rem;
+            letter-spacing: 0.5px;
             margin: 0;
-            line-height: 1.2;
+            white-space: nowrap;
+            overflow: hidden;
+            transition: opacity var(--transition-speed);
         }
 
-        .sidebar-header .subtitle {
-            font-size: 11px;
-            opacity: 0.8;
-            display: block;
-        }
-
-        /* SIDEBAR NAVIGATION */
+        /* SIDEBAR NAV */
         .sidebar-nav {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+        }
+
+        .sidebar-nav::-webkit-scrollbar {
+            width: 4px;
+        }
+
+        .sidebar-nav::-webkit-scrollbar-thumb {
+            background-color: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+        }
+
+        .nav-item {
             list-style: none;
-            padding: 15px 0;
+            margin: 4px 15px;
         }
 
-        .sidebar-nav-item {
-            padding: 0;
-        }
-
-        .sidebar-nav-link {
+        .nav-link {
             display: flex;
             align-items: center;
             gap: 15px;
-            padding: 15px 25px;
-            color: rgba(255, 255, 255, 0.85);
+            padding: 12px 15px;
+            color: rgba(255, 255, 255, 0.7);
             text-decoration: none;
-            font-size: 15px;
+            border-radius: 10px;
+            transition: all 0.2s ease;
             font-weight: 500;
-            transition: all 0.3s ease;
-            border-left: 4px solid transparent;
         }
 
-        .sidebar-nav-link:hover {
-            background-color: var(--sidebar-hover);
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
             color: white;
-            border-left-color: var(--tag-secondary);
-            padding-left: 28px;
         }
 
-        .sidebar-nav-link.active {
-            background-color: var(--tag-secondary);
-            color: var(--sidebar-bg);
-            border-left-color: var(--tag-accent);
+        .nav-link.active {
+            background-color: var(--secondary-color);
+            color: var(--primary-color);
+            font-weight: 600;
         }
 
-        .sidebar-nav-link i {
-            font-size: 18px;
-            width: 20px;
+        .nav-link i {
+            font-size: 1.2rem;
+            width: 24px;
             text-align: center;
         }
 
+        .nav-label {
+            transition: opacity var(--transition-speed);
+        }
+
+        /* SIDEBAR FOOTER */
         .sidebar-footer {
-            position: absolute;
-            bottom: 0;
-            width: 100%;
-            padding: 20px 25px;
-            border-top: 2px solid rgba(255, 255, 255, 0.1);
-            background: rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background-color: rgba(0, 0, 0, 0.1);
+        }
+
+        .user-card {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+            padding: 5px;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 2px solid var(--secondary-color);
         }
 
         .user-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
+            overflow: hidden;
+            transition: opacity var(--transition-speed);
         }
 
-        .user-info img {
-            width: 40px;
-            height: 40px;
-            border-radius: 50%;
-            border: 2px solid var(--tag-secondary);
-        }
-
-        .user-info-text h6 {
-            font-size: 13px;
+        .user-name {
+            font-size: 0.9rem;
             font-weight: 600;
             margin: 0;
+            white-space: nowrap;
         }
 
-        .user-info-text p {
-            font-size: 11px;
-            opacity: 0.7;
+        .user-role {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
             margin: 0;
         }
 
         .logout-btn {
             width: 100%;
-            padding: 10px;
-            background-color: var(--tag-accent);
-            color: white;
-            border: none;
-            border-radius: 6px;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 8px;
-            font-size: 14px;
+            gap: 10px;
+            padding: 10px;
+            background-color: rgba(239, 68, 68, 0.1);
+            color: #f87171;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+            border-radius: 8px;
             text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: all 0.2s ease;
         }
 
         .logout-btn:hover {
-            background-color: #b91c1c;
-            transform: translateY(-2px);
-            box-shadow: 0 4px 8px rgba(220, 38, 38, 0.3);
-            text-decoration: none;
+            background-color: var(--accent-color);
             color: white;
         }
 
-        /* MAIN CONTENT */
-        .main-content {
-            margin-left: 280px;
-            transition: margin-left 0.3s ease;
+        /* MAIN CONTENT AREA */
+        .main-wrapper {
+            margin-left: var(--sidebar-width);
             min-height: 100vh;
-            padding: 30px;
-            padding-top: 0;
-        }
-
-        .main-content.expanded {
-            margin-left: 0;
-        }
-
-        /* TOP BAR */
-        .top-bar {
+            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
             display: flex;
-            justify-content: space-between;
+            flex-direction: column;
+        }
+
+        /* TOPBAR */
+        .topbar {
+            height: 80px;
+            background: white;
+            display: flex;
             align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
             position: sticky;
             top: 0;
-            background: white;
-            padding: 20px 30px;
-            border-radius: 0;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
-            z-index: 100;
-            margin: 0 -30px 40px -30px;
+            z-index: 1000;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
         }
 
         .toggle-btn {
-            display: none;
             background: none;
             border: none;
-            font-size: 24px;
-            color: var(--sidebar-bg);
+            color: var(--text-muted);
+            font-size: 1.5rem;
             cursor: pointer;
-            transition: all 0.3s ease;
+            padding: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            transition: background 0.2s;
         }
 
         .toggle-btn:hover {
-            transform: scale(1.1);
+            background-color: var(--bg-light);
+            color: var(--primary-color);
         }
 
-        .top-bar-info {
+        .page-info {
             display: flex;
             align-items: center;
-            gap: 15px;
+            gap: 10px;
         }
 
-        .top-bar-info p {
+        .page-title {
+            font-size: 1.25rem;
+            font-weight: 700;
             margin: 0;
-            font-size: 14px;
-            color: #6b7280;
+            color: var(--primary-color);
         }
 
-        .top-bar-info .date-time {
-            font-weight: 600;
-            color: var(--sidebar-bg);
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 20px;
         }
 
-        /* RESPONSIVE DESIGN */
-        @media (max-width: 768px) {
-            .sidebar {
-                width: 0;
-            }
+        .datetime-box {
+            text-align: right;
+            display: none;
+        }
 
-            .sidebar.active {
-                width: 280px;
-            }
-
-            .main-content {
-                margin-left: 0;
-                padding: 20px;
-                padding-top: 0;
-            }
-
-            .toggle-btn {
+        @media (min-width: 992px) {
+            .datetime-box {
                 display: block;
             }
+        }
 
-            .top-bar {
-                padding: 15px 20px;
-                margin-bottom: 30px;
-                margin: 0 -20px 30px -20px;
+        .datetime-box .time {
+            font-weight: 700;
+            color: var(--primary-color);
+            margin: 0;
+            font-size: 1rem;
+        }
+
+        .datetime-box .date {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* PAGE CONTENT */
+        .content-container {
+            flex: 1;
+            padding: 30px;
+        }
+
+        /* RESPONSIVE BREAKPOINTS */
+        @media (max-width: 991px) {
+            .sidebar {
+                left: calc(-1 * var(--sidebar-width));
+            }
+
+            .sidebar.show {
+                left: 0;
+            }
+
+            .main-wrapper {
+                margin-left: 0;
+            }
+
+            .overlay {
+                position: fixed;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(0, 0, 0, 0.5);
+                z-index: 1040;
+                display: none;
+            }
+
+            .overlay.show {
+                display: block;
             }
         }
 
-        @media (max-width: 480px) {
-            .top-bar {
-                flex-direction: column;
-                gap: 15px;
-                text-align: center;
-                margin: 0 -15px 30px -15px;
-                padding: 15px 15px;
+        @media (max-width: 576px) {
+            .topbar {
+                padding: 0 15px;
             }
 
-            .top-bar-info {
-                flex-direction: column;
-            }
-
-            .sidebar-header {
-                padding: 20px 15px;
-            }
-
-            .sidebar-nav-link {
-                padding: 12px 15px;
-                font-size: 14px;
-            }
-
-            .main-content {
+            .content-container {
                 padding: 15px;
-                padding-top: 0;
+            }
+            
+            .page-title {
+                font-size: 1.1rem;
             }
         }
 
-        /* SCROLLBAR STYLING */
-        .sidebar::-webkit-scrollbar {
-            width: 8px;
-        }
+        /* COLLAPSED SIDEBAR (Desktop) */
+        @media (min-width: 992px) {
+            body.collapsed .sidebar {
+                width: var(--sidebar-collapsed-width);
+            }
 
-        .sidebar::-webkit-scrollbar-track {
-            background: rgba(255, 255, 255, 0.1);
-        }
+            body.collapsed .sidebar-title,
+            body.collapsed .nav-label,
+            body.collapsed .user-info,
+            body.collapsed .logout-btn span {
+                opacity: 0;
+                pointer-events: none;
+                width: 0;
+                display: none;
+            }
 
-        .sidebar::-webkit-scrollbar-thumb {
-            background: var(--tag-secondary);
-            border-radius: 4px;
-        }
+            body.collapsed .main-wrapper {
+                margin-left: var(--sidebar-collapsed-width);
+            }
 
-        .sidebar::-webkit-scrollbar-thumb:hover {
-            background: #fcd34d;
-        }
+            body.collapsed .sidebar-header,
+            body.collapsed .nav-link,
+            body.collapsed .sidebar-footer {
+                justify-content: center;
+                padding-left: 0;
+                padding-right: 0;
+            }
+            
+            body.collapsed .nav-item {
+                margin: 4px 10px;
+            }
 
-        /* UTILITY CLASSES */
-        .overlay {
-            position: fixed;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            background: rgba(0, 0, 0, 0.5);
-            display: none;
-            z-index: 999;
-        }
-
-        .overlay.active {
-            display: block;
+            body.collapsed .nav-link {
+                padding: 12px 0;
+                justify-content: center;
+            }
         }
 
         {% block extra_styles %}{% endblock %}
     </style>
 </head>
-<body>
-    <!-- OVERLAY FOR MOBILE -->
-    <div class="overlay" id="overlay"></div>
+<body class="{% block body_class %}{% endblock %}">
+    
+    <!-- MOBILE OVERLAY -->
+    <div class="overlay" id="sidebarOverlay"></div>
 
     <!-- SIDEBAR -->
     <aside class="sidebar" id="sidebar">
-        <!-- SIDEBAR HEADER -->
         <div class="sidebar-header">
-            <img src="{% static 'logo/tag logo.png' %}" alt="TAG-MMC Logo">
-            <div>
-                <h2>ACADEMIC <span class="subtitle">INSIGHTS</span></h2>
-            </div>
+            <img src="{% static 'logo/tag logo.png' %}" alt="TAG Logo" class="sidebar-logo">
+            <h1 class="sidebar-title">TAG-MMC</h1>
         </div>
 
-        <!-- NAVIGATION -->
-        <ul class="sidebar-nav">
-            <li class="sidebar-nav-item">
-                <a href="{% url 'core:home' %}" class="sidebar-nav-link active" onclick="setActive(event)">
-                    <i class="fas fa-home"></i> Dashboard
-                </a>
-            </li>
-            <li class="sidebar-nav-item">
-                <a href="#" class="sidebar-nav-link" onclick="setActive(event)">
-                    <i class="fas fa-user-plus"></i> Registration Hub
-                </a>
-            </li>
-            <li class="sidebar-nav-item">
-                <a href="#" class="sidebar-nav-link" onclick="setActive(event)">
-                    <i class="fas fa-file-lines"></i> Results Hub
-                </a>
-            </li>
-            <li class="sidebar-nav-item">
-                <a href="#" class="sidebar-nav-link" onclick="setActive(event)">
-                    <i class="fas fa-book"></i> Manage Subjects
-                </a>
-            </li>
-            <li class="sidebar-nav-item">
-                <a href="#" class="sidebar-nav-link" onclick="setActive(event)">
-                    <i class="fas fa-chalkboard"></i> Manage Classes
-                </a>
-            </li>
-            <li class="sidebar-nav-item">
-                <a href="#" class="sidebar-nav-link" onclick="setActive(event)">
-                    <i class="fas fa-users"></i> Manage Students
-                </a>
-            </li>
-            <li class="sidebar-nav-item">
-                <a href="#" class="sidebar-nav-link" onclick="setActive(event)">
-                    <i class="fas fa-clipboard-check"></i> Manage Exams
-                </a>
-            </li>
-            <li class="sidebar-nav-item">
-                <a href="#" class="sidebar-nav-link" onclick="setActive(event)">
-                    <i class="fas fa-school"></i> Manage School
-                </a>
-            </li>
-        </ul>
+        <nav class="sidebar-nav">
+            <ul class="p-0">
+                <li class="nav-item">
+                    <a href="{% url 'core:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
+                        <i class="fas fa-home"></i>
+                        <span class="nav-label">Nyumbani</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'offerings:submit_offering' %}" class="nav-link {% if request.resolver_match.url_name == 'submit_offering' %}active{% endif %}">
+                        <i class="fas fa-hand-holding-heart"></i>
+                        <span class="nav-label">Sadaka</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'sms:send_sms' %}" class="nav-link {% if request.resolver_match.url_name == 'send_sms' %}active{% endif %}">
+                        <i class="fas fa-paper-plane"></i>
+                        <span class="nav-label">Meseji</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'core:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
+                        <i class="fas fa-user-circle"></i>
+                        <span class="nav-label">Akaunti Yangu</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'core:services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
+                        <i class="fas fa-church"></i>
+                        <span class="nav-label">Huduma</span>
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="{% url 'core:about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
+                        <i class="fas fa-info-circle"></i>
+                        <span class="nav-label">Kuhusu</span>
+                    </a>
+                </li>
+            </ul>
+        </nav>
 
-        <!-- SIDEBAR FOOTER -->
         <div class="sidebar-footer">
-            <div class="user-info">
-                <img src="https://ui-avatars.com/api/?name={{ user.first_name }}+{{ user.last_name }}&background=random" alt="User Avatar">
-                <div class="user-info-text">
-                    <h6>{{ user.first_name|default:"User" }}</h6>
-                    <p>Admin</p>
+            {% if user.is_authenticated %}
+            <div class="user-card">
+                <img src="https://ui-avatars.com/api/?name={{ user.first_name }}+{{ user.last_name }}&background=fbbf24&color=1e3a8a&bold=true" alt="Avatar" class="user-avatar">
+                <div class="user-info">
+                    <p class="user-name">{{ user.first_name }} {{ user.last_name }}</p>
+                    <p class="user-role">{% if user.is_superuser %}Kiongozi{% else %}Muumini{% endif %}</p>
                 </div>
             </div>
-            <a href="{% url 'core:logout' %}" class="logout-btn" onclick="return confirm('Ungependa kufungua kwa kutoka?')">
-                <i class="fas fa-sign-out-alt"></i> Logout
+            <a href="{% url 'core:logout' %}" class="logout-btn" onclick="return confirm('Je, una uhakika unataka kutoka?')">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>Ondoka</span>
             </a>
+            {% else %}
+            <a href="{% url 'core:login' %}" class="logout-btn" style="background-color: rgba(59, 130, 246, 0.1); color: #60a5fa; border-color: rgba(59, 130, 246, 0.2);">
+                <i class="fas fa-sign-in-alt"></i>
+                <span>Ingia</span>
+            </a>
+            {% endif %}
         </div>
     </aside>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content" id="mainContent">
-        <!-- TOP BAR -->
-        <div class="top-bar">
-            <button class="toggle-btn" id="toggleBtn" onclick="toggleSidebar()">
-                <i class="fas fa-bars"></i>
-            </button>
-            <h1 style="margin: 0; font-size: 24px; font-weight: 700;">
-                <i class="fas fa-home"></i> {% block page_title %}Dashboard{% endblock %}
-            </h1>
-            <div class="top-bar-info">
-                <i class="fas fa-clock"></i>
-                <p><span class="date-time" id="dateTime"></span></p>
+    <!-- MAIN WRAPPER -->
+    <div class="main-wrapper">
+        <!-- TOPBAR -->
+        <header class="topbar">
+            <div class="d-flex align-items-center gap-3">
+                <button class="toggle-btn" id="sidebarToggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <div class="page-info">
+                    <h2 class="page-title">
+                        {% block page_title %}Dashboard{% endblock %}
+                    </h2>
+                </div>
             </div>
-        </div>
 
-        <!-- PAGE CONTENT -->
-        {% block content %}{% endblock %}
-    </main>
+            <div class="topbar-right">
+                <div class="datetime-box">
+                    <p class="time" id="currentTime">00:00:00</p>
+                    <p class="date" id="currentDate">Jumatatu, 1 Januaria</p>
+                </div>
+            </div>
+        </header>
 
+        <!-- CONTENT -->
+        <main class="content-container">
+            {% if messages %}
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    </div>
+                {% endfor %}
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
-        // TOGGLE SIDEBAR
-        function toggleSidebar() {
+        document.addEventListener('DOMContentLoaded', function() {
             const sidebar = document.getElementById('sidebar');
-            const mainContent = document.getElementById('mainContent');
-            const overlay = document.getElementById('overlay');
-            
-            sidebar.classList.toggle('active');
-            overlay.classList.toggle('active');
-        }
+            const sidebarToggle = document.getElementById('sidebarToggle');
+            const overlay = document.getElementById('sidebarOverlay');
+            const body = document.body;
 
-        // CLOSE SIDEBAR ON OVERLAY CLICK
-        document.getElementById('overlay').addEventListener('click', function() {
-            toggleSidebar();
-        });
-
-        // CLOSE SIDEBAR WHEN CLICKING ON A LINK (MOBILE)
-        document.querySelectorAll('.sidebar-nav-link').forEach(link => {
-            link.addEventListener('click', function() {
-                if (window.innerWidth <= 768) {
-                    toggleSidebar();
+            // Toggle Sidebar
+            sidebarToggle.addEventListener('click', function() {
+                if (window.innerWidth >= 992) {
+                    body.classList.toggle('collapsed');
+                    // Save preference
+                    localStorage.setItem('sidebarCollapsed', body.classList.contains('collapsed'));
+                } else {
+                    sidebar.classList.toggle('show');
+                    overlay.classList.toggle('show');
                 }
             });
-        });
 
-        // SET ACTIVE NAV LINK
-        function setActive(event) {
-            // Don't prevent default for actual links
-            const href = event.target.closest('.sidebar-nav-link').getAttribute('href');
-            if (href === '#') {
-                event.preventDefault();
-            }
-            
-            document.querySelectorAll('.sidebar-nav-link').forEach(link => {
-                link.classList.remove('active');
+            // Close mobile sidebar on overlay click
+            overlay.addEventListener('click', function() {
+                sidebar.classList.remove('show');
+                overlay.classList.remove('show');
             });
-            event.target.closest('.sidebar-nav-link').classList.add('active');
-        }
 
-        // UPDATE DATE AND TIME
-        function updateDateTime() {
-            const now = new Date();
-            const options = { 
-                weekday: 'short', 
-                year: 'numeric', 
-                month: 'short', 
-                day: 'numeric', 
-                hour: '2-digit', 
-                minute: '2-digit',
-                hour12: true
-            };
-            document.getElementById('dateTime').textContent = now.toLocaleDateString('en-US', options);
-        }
-
-        // NAVIGATE TO PAGE
-        function navigateTo(url) {
-            if (url && url !== '#') {
-                window.location.href = url;
+            // Restore desktop sidebar preference
+            if (window.innerWidth >= 992) {
+                const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
+                if (isCollapsed) {
+                    body.classList.add('collapsed');
+                }
             }
-        }
 
-        // INITIALIZE
-        document.addEventListener('DOMContentLoaded', function() {
+            // Update Time and Date
+            function updateDateTime() {
+                const now = new Date();
+                
+                // Time
+                const timeStr = now.toLocaleTimeString('sw-TZ', { 
+                    hour: '2-digit', 
+                    minute: '2-digit', 
+                    second: '2-digit',
+                    hour12: false 
+                });
+                document.getElementById('currentTime').textContent = timeStr;
+
+                // Date
+                const dateOptions = { 
+                    weekday: 'long', 
+                    year: 'numeric', 
+                    month: 'long', 
+                    day: 'numeric' 
+                };
+                const dateStr = now.toLocaleDateString('sw-TZ', dateOptions);
+                document.getElementById('currentDate').textContent = dateStr;
+            }
+
             updateDateTime();
-            setInterval(updateDateTime, 60000);
-        });
+            setInterval(updateDateTime, 1000);
 
-        // RESPONSIVE SIDEBAR
-        window.addEventListener('resize', function() {
-            const sidebar = document.getElementById('sidebar');
-            if (window.innerWidth > 768 && sidebar.classList.contains('active')) {
-                sidebar.classList.remove('active');
-                document.getElementById('overlay').classList.remove('active');
-            }
+            // Handle responsive adjustments
+            window.addEventListener('resize', function() {
+                if (window.innerWidth >= 992) {
+                    sidebar.classList.remove('show');
+                    overlay.classList.remove('show');
+                }
+            });
         });
 
         {% block extra_scripts %}{% endblock %}

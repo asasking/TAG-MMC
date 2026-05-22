@@ -24,4 +24,5 @@ urlpatterns = [
     path('', include('core.urls', namespace="core")),
     path('favicon.ico', RedirectView.as_view(url=staticfiles_storage.url('images/favicon.png'))),
     path('sms/', include('sms.urls', namespace="sms")),
+    path('offerings/', include('offerings.urls', namespace="offerings")),
 ]
