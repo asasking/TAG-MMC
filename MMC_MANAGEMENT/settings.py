@@ -40,6 +40,8 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'core',
     'sms',
+    'celery',
+    'offerings',
 ]
 
 # Celery Configuration

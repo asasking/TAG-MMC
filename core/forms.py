@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth import authenticate
-from .models import Believer
+from .models import Believer, BelieverPhonenumber
 
 class LoginForm(forms.Form):
     """Custom login form for Believer users"""
@@ -55,6 +55,15 @@ class LoginForm(forms.Form):
 
 class RegisterForm(forms.ModelForm):
     """Custom registration form for creating new Believer users"""
+    phone_number = forms.CharField(
+        label='Namba ya Simu',
+        max_length=20,
+        widget=forms.TextInput(attrs={
+            'class': 'form-control register-input',
+            'placeholder': 'Namba ya Simu (mf. 07xxxxxxxx)',
+            'required': True,
+        })
+    )
     password1 = forms.CharField(
         label='Neno la siri',
         widget=forms.PasswordInput(attrs={
@@ -100,6 +109,15 @@ class RegisterForm(forms.ModelForm):
             }),
         }
 
+    def clean_phone_number(self):
+        phone_number = self.cleaned_data.get('phone_number')
+        if BelieverPhonenumber.objects.filter(phone_number=phone_number).exists():
+            raise forms.ValidationError(
+                "Namba hii ya simu tayari imeshasajiliwa.",
+                code='phone_exists',
+            )
+        return phone_number
+
     def clean_password2(self):
         password1 = self.cleaned_data.get('password1')
         password2 = self.cleaned_data.get('password2')
@@ -126,4 +144,8 @@ class RegisterForm(forms.ModelForm):
         user.is_approved = True
         if commit:
             user.save()
+            BelieverPhonenumber.objects.create(
+                believer=user,
+                phone_number=self.cleaned_data['phone_number']
+            )
         return user
