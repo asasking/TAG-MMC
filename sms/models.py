@@ -11,7 +11,9 @@ class TextMessage(models.Model):
     delivery_status = models.CharField(max_length=20, default='pending')
     timestamp = models.DateTimeField(auto_now_add=True)
 
-
+    class Meta:
+            verbose_name = 'Text Message'
+            verbose_name_plural = 'Text Messages'
     def __str__(self):
         return f'Message from {self.sender} to {self.recipient} at {self.timestamp}'
     
@@ -27,3 +29,6 @@ class WhatsappMessage(models.Model):
 
     def __str__(self):
         return f'WhatsApp Message from {self.sender} to {self.recipient} at {self.timestamp}'
+    class Meta:
+            verbose_name = 'WhatsApp Message'
+            verbose_name_plural = 'WhatsApp Messages'

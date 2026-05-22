@@ -116,4 +116,20 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/6.0/howto/static-files/
 
 STATIC_URL = 'static/'
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
+STATICFILES_DIRS = [
+    BASE_DIR / 'static',
+]
+
+# Authentication
 AUTH_USER_MODEL = 'core.Believer'
+LOGIN_URL = 'core:login'
+LOGIN_REDIRECT_URL = 'core:home'
+LOGOUT_REDIRECT_URL = 'core:login'
+
+# API Keys
+SMS_API_KEY = "a115a935ea8e3ea2"
+SMS_SECRET_KEY = "Nzk1ZjM2NDZmNzgzMTBlNDFmYTI4NmUwYmUxZDkwMTEzYTVlMGJmNjg0YWU4NGVlZDc0ZmE1NWU1MTdiM2ZiMA=="
+CLICKPESA_CLIEND_ID = "IDbQGu51CI1YzpdkuRoCWQLdCebfWEnb"
+CLICKPESA_API_KEY = "SKtPUJEL5XGtx52R4O1q6xJ7y8NeGPX6ICecunyl8M"
