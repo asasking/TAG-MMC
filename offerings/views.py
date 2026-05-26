@@ -7,6 +7,7 @@ import uuid
 
 from .models import Transaction
 
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def submit_offering(request):
