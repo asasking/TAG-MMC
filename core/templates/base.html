@@ -98,6 +98,20 @@
         /* ensure page scrolls while sidebar stays fixed */
         main.content{overflow:auto}
         @media (max-width:600px){.left-col{width:110px;min-width:110px;padding:12px;top:56px}.logo{width:56px;height:56px}.lines{font-size:11px}.topbar{height:56px;padding:0 12px}.topbar nav{gap:14px}}
+        
+        /* Multi-step form styles */
+        .form-step { display: none; }
+        .form-step.active { display: block; }
+        .back-btn { background: transparent !important; color: #ccc !important; text-decoration: underline !important; padding: 0 !important; font-size: 0.85rem !important; margin-right: 15px; border: none !important; cursor: pointer; }
+        .offering-dropdown .input-group { margin-bottom: 15px; }
+        .offering-dropdown .input-group label { display: block; margin-bottom: 8px; font-size: 0.85rem; color: #ccc; font-weight: 600; }
+        .offering-dropdown input[type=text], 
+        .offering-dropdown input[type=number], 
+        .offering-dropdown select {
+            width: 100%; padding: 12px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.1); background: rgba(255,255,255,0.08); color: #fff; outline: none; font-family: inherit; font-size: 0.9rem;
+        }
+        .offering-dropdown select option { background: #333; color: #fff; }
+        .offering-dropdown .option-list label { margin-bottom: 5px; }
     </style>
 
     {% block extra_styles %}{% endblock %}
@@ -121,21 +135,82 @@
                                 <strong>Chagua matoleo</strong>
                                 <button type="button" id="offeringClose" aria-label="Close">&times;</button>
                             </header>
-                            <form action="{% url 'offerings:submit_offering' %}" method="get" id="offeringForm">
-                                <div class="option-list">
-                                    {% if offering_categories %}
-                                        {% for category in offering_categories %}
-                                            <label>
-                                                <input type="radio" name="category" value="{{ category.id }}" required>
-                                                <span>{{ category.name }}</span>
-                                            </label>
-                                        {% endfor %}
-                                    {% else %}
-                                        <div style="padding:12px;font-size:0.95rem;color:#ddd">Hakuna Matoleo hai kwa sasa.</div>
-                                    {% endif %}
+                            <form action="{% url 'offerings:submit_offering' %}" method="post" id="offeringForm">
+                                {% csrf_token %}
+                                
+                                <!-- Step 1: Category -->
+                                <div class="form-step active" id="step1">
+                                    <div class="option-list">
+                                        {% if offering_categories %}
+                                            {% for category in offering_categories %}
+                                                <label>
+                                                    <input type="radio" name="category" value="{{ category.id }}" required>
+                                                    <span>{{ category.name }}</span>
+                                                </label>
+                                            {% endfor %}
+                                        {% else %}
+                                            <div style="padding:12px;font-size:0.95rem;color:#ddd">Hakuna Matoleo hai kwa sasa.</div>
+                                        {% endif %}
+                                    </div>
+                                    <div class="submit-row">
+                                        <button type="button" onclick="nextStep(2)">Endelea</button>
+                                    </div>
                                 </div>
-                                <div class="submit-row">
-                                    <button type="submit">Endelea</button>
+
+                                <!-- Step 2: Payment Method & Amount -->
+                                <div class="form-step" id="step2">
+                                    <div class="input-group">
+                                        <label>Kiasi (TSH)</label>
+                                        <input type="number" name="amount" placeholder="Weka kiasi..." required>
+                                    </div>
+                                    <div class="input-group">
+                                        <label>Njia ya Malipo</label>
+                                        <div class="option-list">
+                                            <label>
+                                                <input type="radio" name="payment_method" value="mobile" checked required>
+                                                <span>Mobile Money</span>
+                                            </label>
+                                            <label>
+                                                <input type="radio" name="payment_method" value="bank" required>
+                                                <span>Bank Transfer</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="submit-row">
+                                        <button type="button" class="back-btn" onclick="nextStep(1)">Nyuma</button>
+                                        <button type="button" onclick="goToPaymentStep()">Endelea</button>
+                                    </div>
+                                </div>
+
+                                <!-- Step 3 Mobile: Phone Number -->
+                                <div class="form-step" id="step3-mobile">
+                                    <div class="input-group">
+                                        <label>Namba ya Simu</label>
+                                        <input type="text" name="phone_number" placeholder="Mfano: 07xxxxxxxx">
+                                    </div>
+                                    <p style="font-size:0.8rem;color:#aaa;margin-top:-10px">Utapokea ujumbe wa kutoa kiasi hiki kwenye simu yako.</p>
+                                    <div class="submit-row">
+                                        <button type="button" class="back-btn" onclick="nextStep(2)">Nyuma</button>
+                                        <button type="submit">Wasilisha</button>
+                                    </div>
+                                </div>
+
+                                <!-- Step 3 Bank: Bank Selection -->
+                                <div class="form-step" id="step3-bank">
+                                    <div class="input-group">
+                                        <label>Chagua Benki</label>
+                                        <select name="bank_name">
+                                            <option value="">-- Chagua Benki --</option>
+                                            {% get_banking_options as banking_options %}
+                                            {% for code, name in banking_options %}
+                                                <option value="{{ code }}">{{ name }}</option>
+                                            {% endfor %}
+                                        </select>
+                                    </div>
+                                    <div class="submit-row">
+                                        <button type="button" class="back-btn" onclick="nextStep(2)">Nyuma</button>
+                                        <button type="submit">Wasilisha</button>
+                                    </div>
                                 </div>
                             </form>
                         </div>
@@ -340,6 +415,36 @@
                     }
                 });
             }        });
+
+        function nextStep(step) {
+            document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+            if (step === 1) {
+                document.getElementById('step1').classList.add('active');
+            } else if (step === 2) {
+                // Validate step 1
+                if (!document.querySelector('input[name="category"]:checked')) {
+                    alert('Tafadhali chagua aina ya sadaka');
+                    document.getElementById('step1').classList.add('active');
+                    return;
+                }
+                document.getElementById('step2').classList.add('active');
+            }
+        }
+
+        function goToPaymentStep() {
+            const amount = document.querySelector('input[name="amount"]').value;
+            if (!amount || amount <= 0) {
+                alert('Tafadhali weka kiasi halali');
+                return;
+            }
+            const paymentMethod = document.querySelector('input[name="payment_method"]:checked').value;
+            document.querySelectorAll('.form-step').forEach(el => el.classList.remove('active'));
+            if (paymentMethod === 'mobile') {
+                document.getElementById('step3-mobile').classList.add('active');
+            } else {
+                document.getElementById('step3-bank').classList.add('active');
+            }
+        }
     </script>
 
     {% block extra_scripts %}{% endblock %}

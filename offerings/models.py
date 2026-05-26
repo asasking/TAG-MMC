@@ -9,13 +9,22 @@ class OfferingCategory(models.Model):
 
     def __str__(self):
         return self.name
+BANKING_OPTIONS = [
+    ('NMB', 'NMB Bank'),
+    ('CRDB', 'CRDB Bank'),
+    ('NBC', 'NBC Bank'),
+    
+]
+
 # Create your models here.
 class Offering(models.Model):
     category = models.ForeignKey(OfferingCategory, on_delete=models.CASCADE)
     believer = models.ForeignKey(Believer, on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    date = models.DateTimeField()
+    date = models.DateTimeField(auto_now_add=True)
     description = models.TextField(max_length=100, blank=True)
+    payment_method = models.CharField(max_length=20, choices=[('mobile', 'Mobile Money'), ('bank', 'Bank')], default='mobile')
+    bank_name = models.CharField(max_length=50, choices=BANKING_OPTIONS, blank=True, null=True)
     complition_status = models.CharField(max_length=10, default="inprogress")
 
     def __str__(self):

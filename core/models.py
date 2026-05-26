@@ -9,9 +9,9 @@ class BelieverManager(BaseUserManager):
     def _create_user(self, username, password=None, **extra_fields):
         if not username:
             raise ValueError('The Username field must be set')
-        first_name = extra_fields.get('first_name', '')
-        last_name = extra_fields.get('last_name', '')
-        gender = extra_fields.get('gender', '')
+        first_name = extra_fields.pop('first_name', '')
+        last_name = extra_fields.pop('last_name', '')
+        gender = extra_fields.pop('gender', '')
         user = self.model(username=username, first_name=first_name, last_name=last_name, gender=gender, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)

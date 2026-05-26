@@ -1,5 +1,6 @@
 Django>=5.0
 requests
 celery
-redis
+django-celery-results
+sqlalchemy
 python-dotenv

@@ -38,15 +38,16 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django_celery_results',
     'core',
     'sms',
-    'celery',
     'offerings',
 ]
 
 # Celery Configuration
-CELERY_BROKER_URL = os.environ.get('CELERY_BROKER_URL', 'redis://localhost:6379/0')
-CELERY_RESULT_BACKEND = os.environ.get('CELERY_RESULT_BACKEND', 'redis://localhost:6379/0')
+CELERY_BROKER_URL = 'sqla+sqlite:///db.sqlite3'
+CELERY_RESULT_BACKEND = 'django-db'
+CELERY_CACHE_BACKEND = 'django-cache'
 CELERY_ACCEPT_CONTENT = ['json']
 CELERY_TASK_SERIALIZER = 'json'
 CELERY_RESULT_SERIALIZER = 'json'
@@ -144,5 +145,6 @@ LOGOUT_REDIRECT_URL = 'core:login'
 # API Keys
 SMS_API_KEY = "a115a935ea8e3ea2"
 SMS_SECRET_KEY = "Nzk1ZjM2NDZmNzgzMTBlNDFmYTI4NmUwYmUxZDkwMTEzYTVlMGJmNjg0YWU4NGVlZDc0ZmE1NWU1MTdiM2ZiMA=="
-CLICKPESA_CLIEND_ID = "IDbQGu51CI1YzpdkuRoCWQLdCebfWEnb"
-CLICKPESA_API_KEY = "SKtPUJEL5XGtx52R4O1q6xJ7y8NeGPX6ICecunyl8M"
+
+CLICKPESA_CLIENT_ID = "IDbQGu51CI1YzpdkuRoCWQLdCebfWEnb"
+CLICKPESA_API_KEY = "SKHbB81igfsJ9wqkxs8pM0bze1MNLKPNKFVx9iviMB"
