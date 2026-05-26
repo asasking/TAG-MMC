@@ -1,567 +1,158 @@
 <!DOCTYPE html>
 <html lang="sw">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}TAG-MMC | Mfumo wa Usimamizi{% endblock %}</title>
-    {% load static %}
-    <link rel="icon" type="image/png" href="{% static 'logo/tag logo.png' %}">
-    
-    <!-- CSS Frameworks -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    {% load static offering_tags %}
+    <title>{% block title %}TAG-MMC{% endblock %}</title>
+    <link rel="icon" href="{% static 'logo/tag logo.png' %}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        :root {
-            --primary-color: #1e3a8a;
-            --primary-light: #3b82f6;
-            --secondary-color: #fbbf24;
-            --accent-color: #ef4444;
-            --bg-light: #f8fafc;
-            --sidebar-width: 260px;
-            --sidebar-collapsed-width: 70px;
-            --text-main: #1e293b;
-            --text-muted: #64748b;
-            --transition-speed: 0.3s;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
-
-        body {
-            font-family: 'Inter', sans-serif;
-            background-color: var(--bg-light);
-            color: var(--text-main);
-            overflow-x: hidden;
-        }
-
-        /* SIDEBAR STYLES */
-        .sidebar {
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            width: var(--sidebar-width);
-            background-color: var(--primary-color);
-            color: white;
-            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
-            z-index: 1050;
-            display: flex;
-            flex-direction: column;
-            box-shadow: 4px 0 15px rgba(0, 0, 0, 0.1);
-        }
-
-        .sidebar-header {
-            padding: 20px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-            height: 80px;
-        }
-
-        .sidebar-logo {
-            width: 40px;
-            height: 40px;
-            object-fit: contain;
-            border-radius: 8px;
-            background: white;
-            padding: 2px;
-        }
-
-        .sidebar-title {
-            font-weight: 700;
-            font-size: 1.2rem;
-            letter-spacing: 0.5px;
-            margin: 0;
-            white-space: nowrap;
-            overflow: hidden;
-            transition: opacity var(--transition-speed);
-        }
-
-        /* SIDEBAR NAV */
-        .sidebar-nav {
-            flex: 1;
-            padding: 20px 0;
-            overflow-y: auto;
-            scrollbar-width: thin;
-            scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
-        }
-
-        .sidebar-nav::-webkit-scrollbar {
-            width: 4px;
-        }
-
-        .sidebar-nav::-webkit-scrollbar-thumb {
-            background-color: rgba(255, 255, 255, 0.2);
-            border-radius: 10px;
-        }
-
-        .nav-item {
-            list-style: none;
-            margin: 4px 15px;
-        }
-
-        .nav-link {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            padding: 12px 15px;
-            color: rgba(255, 255, 255, 0.7);
-            text-decoration: none;
-            border-radius: 10px;
-            transition: all 0.2s ease;
-            font-weight: 500;
-        }
-
-        .nav-link:hover {
-            background-color: rgba(255, 255, 255, 0.1);
-            color: white;
-        }
-
-        .nav-link.active {
-            background-color: var(--secondary-color);
-            color: var(--primary-color);
-            font-weight: 600;
-        }
-
-        .nav-link i {
-            font-size: 1.2rem;
-            width: 24px;
-            text-align: center;
-        }
-
-        .nav-label {
-            transition: opacity var(--transition-speed);
-        }
-
-        /* SIDEBAR FOOTER */
-        .sidebar-footer {
-            padding: 20px;
-            border-top: 1px solid rgba(255, 255, 255, 0.1);
-            background-color: rgba(0, 0, 0, 0.1);
-        }
-
-        .user-card {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            margin-bottom: 15px;
-            padding: 5px;
-        }
-
-        .user-avatar {
-            width: 38px;
-            height: 38px;
-            border-radius: 50%;
-            border: 2px solid var(--secondary-color);
-        }
-
-        .user-info {
-            overflow: hidden;
-            transition: opacity var(--transition-speed);
-        }
-
-        .user-name {
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin: 0;
-            white-space: nowrap;
-        }
-
-        .user-role {
-            font-size: 0.75rem;
-            color: rgba(255, 255, 255, 0.6);
-            margin: 0;
-        }
-
-        .logout-btn {
-            width: 100%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 10px;
-            padding: 10px;
-            background-color: rgba(239, 68, 68, 0.1);
-            color: #f87171;
-            border: 1px solid rgba(239, 68, 68, 0.2);
-            border-radius: 8px;
-            text-decoration: none;
-            font-size: 0.9rem;
-            font-weight: 600;
-            transition: all 0.2s ease;
-        }
-
-        .logout-btn:hover {
-            background-color: var(--accent-color);
-            color: white;
-        }
-
-        /* MAIN CONTENT AREA */
-        .main-wrapper {
-            margin-left: var(--sidebar-width);
-            min-height: 100vh;
-            transition: all var(--transition-speed) cubic-bezier(0.4, 0, 0.2, 1);
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* TOPBAR */
-        .topbar {
-            height: 80px;
-            background: white;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 30px;
-            position: sticky;
-            top: 0;
-            z-index: 1000;
-            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
-        }
-
-        .toggle-btn {
-            background: none;
-            border: none;
-            color: var(--text-muted);
-            font-size: 1.5rem;
-            cursor: pointer;
-            padding: 5px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 8px;
-            transition: background 0.2s;
-        }
-
-        .toggle-btn:hover {
-            background-color: var(--bg-light);
-            color: var(--primary-color);
-        }
-
-        .page-info {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .page-title {
-            font-size: 1.25rem;
-            font-weight: 700;
-            margin: 0;
-            color: var(--primary-color);
-        }
-
-        .topbar-right {
-            display: flex;
-            align-items: center;
-            gap: 20px;
-        }
-
-        .datetime-box {
-            text-align: right;
-            display: none;
-        }
-
-        @media (min-width: 992px) {
-            .datetime-box {
-                display: block;
-            }
-        }
-
-        .datetime-box .time {
-            font-weight: 700;
-            color: var(--primary-color);
-            margin: 0;
-            font-size: 1rem;
-        }
-
-        .datetime-box .date {
-            font-size: 0.75rem;
-            color: var(--text-muted);
-            margin: 0;
-        }
-
-        /* PAGE CONTENT */
-        .content-container {
-            flex: 1;
-            padding: 30px;
-        }
-
-        /* RESPONSIVE BREAKPOINTS */
-        @media (max-width: 991px) {
-            .sidebar {
-                left: calc(-1 * var(--sidebar-width));
-            }
-
-            .sidebar.show {
-                left: 0;
-            }
-
-            .main-wrapper {
-                margin-left: 0;
-            }
-
-            .overlay {
-                position: fixed;
-                top: 0;
-                left: 0;
-                width: 100%;
-                height: 100%;
-                background: rgba(0, 0, 0, 0.5);
-                z-index: 1040;
-                display: none;
-            }
-
-            .overlay.show {
-                display: block;
-            }
-        }
-
-        @media (max-width: 576px) {
-            .topbar {
-                padding: 0 15px;
-            }
-
-            .content-container {
-                padding: 15px;
-            }
-            
-            .page-title {
-                font-size: 1.1rem;
-            }
-        }
-
-        /* COLLAPSED SIDEBAR (Desktop) */
-        @media (min-width: 992px) {
-            body.collapsed .sidebar {
-                width: var(--sidebar-collapsed-width);
-            }
-
-            body.collapsed .sidebar-title,
-            body.collapsed .nav-label,
-            body.collapsed .user-info,
-            body.collapsed .logout-btn span {
-                opacity: 0;
-                pointer-events: none;
-                width: 0;
-                display: none;
-            }
-
-            body.collapsed .main-wrapper {
-                margin-left: var(--sidebar-collapsed-width);
-            }
-
-            body.collapsed .sidebar-header,
-            body.collapsed .nav-link,
-            body.collapsed .sidebar-footer {
-                justify-content: center;
-                padding-left: 0;
-                padding-right: 0;
-            }
-            
-            body.collapsed .nav-item {
-                margin: 4px 10px;
-            }
-
-            body.collapsed .nav-link {
-                padding: 12px 0;
-                justify-content: center;
-            }
-        }
-
-        {% block extra_styles %}{% endblock %}
+        :root{--sidebar-w:160px;--accent:#7c3aed;--pad:20px}
+        *{box-sizing:border-box}
+        html,body{height:100%;margin:0;font-family:Inter,system-ui,Segoe UI,Roboto,Arial}
+        body{background:#fff;color:#111}
+        .app{min-height:100vh;display:flex}
+        .left-col{width:var(--sidebar-w);min-width:var(--sidebar-w);padding:28px 16px;display:flex;flex-direction:column;justify-content:space-between;border-right:4px solid #111;background:transparent;position:fixed;top:0;left:0;bottom:0;overflow:visible;z-index:10}
+        .logo{width:80px;height:80px;background:#eee;display:flex;align-items:center;justify-content:center}
+        .logo img{width:72px;height:72px;object-fit:contain}
+        .lines{font-size:13px;line-height:1.4;text-transform:uppercase;font-weight:600;margin-top:8px}
+        .side-links{display:flex;flex-direction:column;gap:14px;margin-top:14px;position:relative}
+        .side-links a{color:#111;text-decoration:none;font-weight:700;padding:6px 4px}
+        .offering-trigger{cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+        .offering-dropdown{position:absolute;left:100%;top:0;margin-left:10px;width:240px;background:#333;color:#fff;border-radius:12px;box-shadow:0 16px 48px rgba(0,0,0,0.25);padding:16px;display:none;z-index:50}
+        .offering-dropdown.open{display:block}
+        .offering-dropdown header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+        .offering-dropdown header strong{font-size:0.95rem}
+        .offering-dropdown header button{border:none;background:transparent;color:#fff;font-size:1.1rem;cursor:pointer;line-height:1}
+        .offering-dropdown .option-list{display:flex;flex-direction:column;gap:10px;max-height:calc(100vh - 240px);overflow:auto}
+        .offering-dropdown label{display:flex;align-items:center;gap:10px;padding:10px 10px;border-radius:10px;background:rgba(255,255,255,0.06);cursor:pointer;}
+        .offering-dropdown input[type=radio]{accent-color:#7c3aed}
+        .offering-dropdown .submit-row{margin-top:14px;text-align:right}
+        .offering-dropdown .submit-row button{background:#7c3aed;border:none;color:#fff;padding:10px 16px;border-radius:999px;cursor:pointer;font-weight:700}
+        .person-wrap{display:flex;flex-direction:column;gap:10px;align-items:flex-start;padding-bottom:20px}
+        .person-avatar{width:64px;height:64px;border-radius:50%;background:#111;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+        .person-name{font-size:13px;font-weight:700}
+        .main-area{flex:1;display:flex;flex-direction:column;margin-left:var(--sidebar-w)}
+        .topbar{height:64px;display:flex;align-items:center;justify-content:flex-end;padding:0 20px;position:sticky;top:0;background:#fff;z-index:40}
+        .topbar nav{display:flex;gap:28px;font-weight:700}
+        .topbar::after{content:'';position:absolute;left:0;right:0;bottom:0;height:4px;background:var(--accent)}
+        .content{padding:var(--pad);flex:1}
+        /* ensure page scrolls while sidebar stays fixed */
+        main.content{overflow:auto}
+        @media (max-width:600px){.left-col{width:110px;min-width:110px;padding:12px}.logo{width:56px;height:56px}.lines{font-size:11px}.topbar{height:56px;padding:0 12px}.topbar nav{gap:14px}}
     </style>
+
+    {% block extra_styles %}{% endblock %}
 </head>
-<body class="{% block body_class %}{% endblock %}">
-    
-    <!-- MOBILE OVERLAY -->
-    <div class="overlay" id="sidebarOverlay"></div>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-header">
-            <img src="{% static 'logo/tag logo.png' %}" alt="TAG Logo" class="sidebar-logo">
-            <h1 class="sidebar-title">TAG-MMC</h1>
-        </div>
-
-        <nav class="sidebar-nav">
-            <ul class="p-0">
-                <li class="nav-item">
-                    <a href="{% url 'core:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">
-                        <i class="fas fa-home"></i>
-                        <span class="nav-label">Nyumbani</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{% url 'offerings:submit_offering' %}" class="nav-link {% if request.resolver_match.url_name == 'submit_offering' %}active{% endif %}">
-                        <i class="fas fa-hand-holding-heart"></i>
-                        <span class="nav-label">Sadaka</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{% url 'sms:send_sms' %}" class="nav-link {% if request.resolver_match.url_name == 'send_sms' %}active{% endif %}">
-                        <i class="fas fa-paper-plane"></i>
-                        <span class="nav-label">Meseji</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{% url 'core:profile' %}" class="nav-link {% if request.resolver_match.url_name == 'profile' %}active{% endif %}">
-                        <i class="fas fa-user-circle"></i>
-                        <span class="nav-label">Akaunti Yangu</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{% url 'core:services' %}" class="nav-link {% if request.resolver_match.url_name == 'services' %}active{% endif %}">
-                        <i class="fas fa-church"></i>
-                        <span class="nav-label">Huduma</span>
-                    </a>
-                </li>
-                <li class="nav-item">
-                    <a href="{% url 'core:about' %}" class="nav-link {% if request.resolver_match.url_name == 'about' %}active{% endif %}">
-                        <i class="fas fa-info-circle"></i>
-                        <span class="nav-label">Kuhusu</span>
-                    </a>
-                </li>
-            </ul>
-        </nav>
-
-        <div class="sidebar-footer">
-            {% if user.is_authenticated %}
-            <div class="user-card">
-                <img src="https://ui-avatars.com/api/?name={{ user.first_name }}+{{ user.last_name }}&background=fbbf24&color=1e3a8a&bold=true" alt="Avatar" class="user-avatar">
-                <div class="user-info">
-                    <p class="user-name">{{ user.first_name }} {{ user.last_name }}</p>
-                    <p class="user-role">{% if user.is_superuser %}Kiongozi{% else %}Muumini{% endif %}</p>
+<body>
+    <div class="app">
+        <aside class="left-col">
+            <div>
+                <div class="logo">
+                    <img src="{% static 'logo/tag logo.png' %}" alt="TAG logo">
                 </div>
-            </div>
-            <a href="{% url 'core:logout' %}" class="logout-btn" onclick="return confirm('Je, una uhakika unataka kutoka?')">
-                <i class="fas fa-sign-out-alt"></i>
-                <span>Ondoka</span>
-            </a>
-            {% else %}
-            <a href="{% url 'core:login' %}" class="logout-btn" style="background-color: rgba(59, 130, 246, 0.1); color: #60a5fa; border-color: rgba(59, 130, 246, 0.2);">
-                <i class="fas fa-sign-in-alt"></i>
-                <span>Ingia</span>
-            </a>
-            {% endif %}
-        </div>
-    </aside>
+                <div class="lines">
+                    <div style="font-size:14px;margin-bottom:8px">Maranatha Miracle Center†</div>
+                    <div class="side-links">
+                        {% get_active_offering_categories as offering_categories %}
+                        <span class="offering-trigger" id="matoleoTrigger" role="button">
+                            Matoleo <i class="fa fa-chevron-down" style="font-size:0.9rem"></i>
+                        </span>
+                        <div class="offering-dropdown" id="offeringDropdown">
+                            <header>
+                                <strong>Chagua Offering</strong>
+                                <button type="button" id="offeringClose" aria-label="Close">&times;</button>
+                            </header>
+                            <form action="{% url 'offerings:submit_offering' %}" method="get" id="offeringForm">
+                                <div class="option-list">
+                                    {% if offering_categories %}
+                                        {% for category in offering_categories %}
+                                            <label>
+                                                <input type="radio" name="category" value="{{ category.id }}" required>
+                                                <span>{{ category.name }}</span>
+                                            </label>
+                                        {% endfor %}
+                                    {% else %}
+                                        <div style="padding:12px;font-size:0.95rem;color:#ddd">Hakuna Matoleo hai kwa sasa.</div>
+                                    {% endif %}
+                                </div>
+                                <div class="submit-row">
+                                    <button type="submit">Endelea</button>
+                                </div>
+                            </form>
+                        </div>
+                        <a href="{% url 'sms:send_sms' %}">Ujumbe</a>
+                        {% if user.is_authenticated and user.is_staff %}
+                                                <a href="#">Admin</a>
+                        {% endif %}
 
-    <!-- MAIN WRAPPER -->
-    <div class="main-wrapper">
-        <!-- TOPBAR -->
-        <header class="topbar">
-            <div class="d-flex align-items-center gap-3">
-                <button class="toggle-btn" id="sidebarToggle">
-                    <i class="fas fa-bars"></i>
-                </button>
-                <div class="page-info">
-                    <h2 class="page-title">
-                        {% block page_title %}Dashboard{% endblock %}
-                    </h2>
-                </div>
-            </div>
-
-            <div class="topbar-right">
-                <div class="datetime-box">
-                    <p class="time" id="currentTime">00:00:00</p>
-                    <p class="date" id="currentDate">Jumatatu, 1 Januaria</p>
-                </div>
-            </div>
-        </header>
-
-        <!-- CONTENT -->
-        <main class="content-container">
-            {% if messages %}
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        <a href="{% url 'core:services' %}">Ibada Za Moja Kwa Moja</a>
                     </div>
-                {% endfor %}
-            {% endif %}
+                </div>
+            </div>
 
-            {% block content %}{% endblock %}
-        </main>
+            <div class="person-wrap">
+                <div class="person-avatar">
+                    {% if user.is_authenticated %}{{ user.first_name|slice:":1" }}{{ user.last_name|slice:":1" }}{% else %}<i class="fa fa-user"></i>{% endif %}
+                </div>
+                <div class="person-name">{% if user.is_authenticated %}{{ user.first_name }} {{ user.last_name }}{% else %}Guest{% endif %}</div>
+            </div>
+        </aside>
+
+        <div class="main-area">
+            <header class="topbar">
+                <nav>
+                    <a href="{% url 'core:home' %}">Nyumbani</a>
+                    <a href="{% url 'core:about' %}">Kuhusu</a>
+                    <a href="#">Tafuta <i class="fa fa-search" style="margin-left:8px"></i></a>
+                </nav>
+            </header>
+
+            <main class="content">
+                <h1 style="margin-top:0">{% block page_title %}{% endblock %}</h1>
+                {% block content %}{% endblock %}
+            </main>
+        </div>
     </div>
 
-    <!-- Scripts -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const sidebar = document.getElementById('sidebar');
-            const sidebarToggle = document.getElementById('sidebarToggle');
-            const overlay = document.getElementById('sidebarOverlay');
-            const body = document.body;
+            const trigger = document.getElementById('matoleoTrigger');
+            const dropdown = document.getElementById('offeringDropdown');
+            const closeButton = document.getElementById('offeringClose');
+            const form = document.getElementById('offeringForm');
 
-            // Toggle Sidebar
-            sidebarToggle.addEventListener('click', function() {
-                if (window.innerWidth >= 992) {
-                    body.classList.toggle('collapsed');
-                    // Save preference
-                    localStorage.setItem('sidebarCollapsed', body.classList.contains('collapsed'));
-                } else {
-                    sidebar.classList.toggle('show');
-                    overlay.classList.toggle('show');
+            if (!trigger || !dropdown) return;
+
+            trigger.addEventListener('click', function(event) {
+                event.stopPropagation();
+                dropdown.classList.toggle('open');
+            });
+
+            closeButton.addEventListener('click', function(event) {
+                event.stopPropagation();
+                dropdown.classList.remove('open');
+            });
+
+            dropdown.addEventListener('click', function(event) {
+                event.stopPropagation();
+            });
+
+            document.addEventListener('click', function() {
+                if (dropdown.classList.contains('open')) {
+                    dropdown.classList.remove('open');
                 }
             });
 
-            // Close mobile sidebar on overlay click
-            overlay.addEventListener('click', function() {
-                sidebar.classList.remove('show');
-                overlay.classList.remove('show');
-            });
-
-            // Restore desktop sidebar preference
-            if (window.innerWidth >= 992) {
-                const isCollapsed = localStorage.getItem('sidebarCollapsed') === 'true';
-                if (isCollapsed) {
-                    body.classList.add('collapsed');
-                }
-            }
-
-            // Update Time and Date
-            function updateDateTime() {
-                const now = new Date();
-                
-                // Time
-                const timeStr = now.toLocaleTimeString('sw-TZ', { 
-                    hour: '2-digit', 
-                    minute: '2-digit', 
-                    second: '2-digit',
-                    hour12: false 
-                });
-                document.getElementById('currentTime').textContent = timeStr;
-
-                // Date
-                const dateOptions = { 
-                    weekday: 'long', 
-                    year: 'numeric', 
-                    month: 'long', 
-                    day: 'numeric' 
-                };
-                const dateStr = now.toLocaleDateString('sw-TZ', dateOptions);
-                document.getElementById('currentDate').textContent = dateStr;
-            }
-
-            updateDateTime();
-            setInterval(updateDateTime, 1000);
-
-            // Handle responsive adjustments
-            window.addEventListener('resize', function() {
-                if (window.innerWidth >= 992) {
-                    sidebar.classList.remove('show');
-                    overlay.classList.remove('show');
-                }
+            form.addEventListener('submit', function() {
+                dropdown.classList.remove('open');
             });
         });
-
-        {% block extra_scripts %}{% endblock %}
     </script>
+
+    {% block extra_scripts %}{% endblock %}
 </body>
 </html>

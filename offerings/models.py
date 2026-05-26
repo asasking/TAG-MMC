@@ -5,6 +5,7 @@ class OfferingCategory(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField(blank=True,
                                    max_length=500)
+    is_active = models.BooleanField(default=True)
 
     def __str__(self):
         return self.name
@@ -13,7 +14,7 @@ class Offering(models.Model):
     category = models.ForeignKey(OfferingCategory, on_delete=models.CASCADE)
     believer = models.ForeignKey(Believer, on_delete=models.CASCADE)
     amount = models.DecimalField(max_digits=10, decimal_places=2)
-    date = models.DateField()
+    date = models.DateTimeField()
     description = models.TextField(max_length=100, blank=True)
     complition_status = models.CharField(max_length=10, default="inprogress")
 

@@ -1,5 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from .forms import OfferingForm
 import uuid
@@ -7,6 +8,7 @@ import uuid
 from .models import Transaction
 
 @login_required
+@require_http_methods(["GET", "POST"])
 def submit_offering(request):
     sender_phone_number  = request.GET.get('phone_number', '000000000')
     if request.method == 'POST':
