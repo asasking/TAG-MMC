@@ -37,6 +37,7 @@ def authorize():
         pass
     return None
 
+
 @shared_task(bind=True, max_retries=3, default_retry_delay=60)
 def submit_mobile_offering(self, payload):
     """
@@ -61,9 +62,9 @@ def submit_mobile_offering(self, payload):
         # Prepare base payload for ClickPesa
         clickpesa_payload = {
             "amount": payload['amount'],
+            "currency": "TZS",
             "orderReference": payload['orderReference'],
             "phoneNumber": payload['phoneNumber'],
-            "currency": "TZS",
         }
         
         # Add checksum (assuming API Key is used as secret if not specified otherwise)
@@ -103,6 +104,7 @@ def submit_mobile_offering(self, payload):
             transaction.transaction_status = 'failed'
             transaction.save()
             raise Exception(f"Preview failed: {preview_response.text}")
+
 
     except Transaction.DoesNotExist:
         pass # Log error

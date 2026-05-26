@@ -36,7 +36,7 @@ def submit_offering(request):
             # but we want it to eventually be 'processing' for mobile
             offering.save()
             
-            order_reference = str(uuid.uuid4())
+            order_reference = str(uuid.uuid4()).replace('-', '').upper()[:20]  # Generate a unique order reference
             transaction = Transaction.objects.create(
                 offering=offering,
                 transaction_id=order_reference,
