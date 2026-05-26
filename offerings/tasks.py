@@ -23,6 +23,7 @@ def generate_checksum(payload, secret_key):
     # Generate HMAC-SHA256 hex digest
     return hmac.new(secret_key.encode(), json_payload.encode(), hashlib.sha256).hexdigest()
 
+
 def authorize():
     url = "https://api.clickpesa.com/third-parties/generate-token"
     headers = {
@@ -110,3 +111,19 @@ def submit_mobile_offering(self, payload):
         pass # Log error
     except Exception as exc:
         raise self.retry(exc=exc)
+
+@shared_task
+def submit_bank_offering(offering_id):
+    """
+    Celery task to process bank offering submission.
+    For now, it just simulates processing and updates the status.
+    """
+    try:
+        offering = Offering.objects.get(id=offering_id)
+        # Simulate some processing logic here (e.g., verifying bank details)
+        
+        # Update status to completed after processing
+        offering.complition_status = 'completed'
+        offering.save()
+    except Offering.DoesNotExist:
+        pass # Log error

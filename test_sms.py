@@ -1,3 +1,11 @@
+import os
+import django
+
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'MMC_MANAGEMENT.settings')
+
+# 2. Boot up Django's registry
+django.setup()
+
 from django.conf import settings
 
 sms_api_key = settings.SMS_API_KEY
@@ -8,7 +16,7 @@ def send_sms(phone_number, message):
     from requests.auth import HTTPBasicAuth
 
     body = {
-    "source_addr": "INFO",
+    "source_addr": "TAG-MMC",
     "schedule_time": "",
     "encoding": "0",
     "message": message,
@@ -39,5 +47,6 @@ def send_sms(phone_number, message):
         print("SMS sending failed. Status code:", response.status_code)
         print("Response:", response.text)
 
-def __main__():
-    send_sms(255657330778, "Hello, this is a test SMS from MMC Management System.")
+if __name__ == "__main__":
+    # Ensure phone number is passed cleanly as a string to avoid dropping leading zeroes
+    send_sms("255657330778", "Hello, this is a test SMS from MMC Management System.")
