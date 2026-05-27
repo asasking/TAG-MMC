@@ -4,6 +4,10 @@ from .models import Believer, BelieverPhonenumber
 
 class LoginForm(forms.Form):
     """Custom login form for Believer users"""
+    def __init__(self, *args, **kwargs):
+        self.request = kwargs.pop('request', None)
+        super().__init__(*args, **kwargs)
+
     username = forms.CharField(
         label='Jina la mtumiaji',
         max_length=150,
@@ -36,7 +40,7 @@ class LoginForm(forms.Form):
         password = self.cleaned_data.get('password')
 
         if username and password:
-            self.user_cache = authenticate(username=username, password=password)
+            self.user_cache = authenticate(request=self.request, username=username, password=password)
             if self.user_cache is None:
                 raise forms.ValidationError(
                     "Jina la mtumiaji au Neno la siri sio sahihi.",

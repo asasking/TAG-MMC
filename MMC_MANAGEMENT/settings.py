@@ -44,6 +44,14 @@ INSTALLED_APPS = [
     'offerings',
 ]
 
+# Cache Configuration
+CACHES = {
+    'default': {
+        'BACKEND': 'django.core.cache.backends.db.DatabaseCache',
+        'LOCATION': 'login_attempts_cache',
+    }
+}
+
 # Celery Configuration
 CELERY_BROKER_URL = 'sqla+sqlite:///db.sqlite3'
 CELERY_RESULT_BACKEND = 'django-db'
@@ -83,6 +91,9 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'MMC_MANAGEMENT.wsgi.application'
 
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+]
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases

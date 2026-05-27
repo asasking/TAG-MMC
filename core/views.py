@@ -5,6 +5,7 @@ from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from .forms import LoginForm, RegisterForm
 from .models import Believer
+from .utils import is_locked_out, increment_login_attempts, reset_login_attempts
 
 # ============================================================
 # AUTHENTICATION VIEWS
@@ -17,21 +18,32 @@ def login_view(request):
     if request.user.is_authenticated:
         return redirect('core:home')
 
+    # Check if already locked out
+    if is_locked_out(request):
+        messages.error(request, "Too many trials, wait for a half an hour to login again.")
+        return render(request, 'auth/lockout.html', {'page_title': 'Umezuiwa'})
+
     if request.method == 'POST':
-        form = LoginForm(request.POST)
+        form = LoginForm(request.POST, request=request)
         if form.is_valid():
             user = form.get_user()
             login(request, user)
+            
+            # Reset attempts on success
+            reset_login_attempts(request)
             
             # Redirect to next page or home
             next_page = request.GET.get('next', 'core:home')
             return redirect(next_page)
         else:
+            # Increment attempts on failure
+            increment_login_attempts(request)
+            
             # Form errors are handled in the form
             for error in form.non_field_errors():
                 messages.error(request, error)
     else:
-        form = LoginForm()
+        form = LoginForm(request=request)
 
     context = {
         'form': form,
